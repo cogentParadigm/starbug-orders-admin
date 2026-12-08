@@ -15,18 +15,15 @@ class OrdersAdminController extends Controller {
     $products = $this->db->query("product_lines")
       ->innerJoin("lines")->on("lines.id=product_lines.lines_id")
       ->condition("orders_id", $order['id'])
-      ->select("lines.*,product_lines.product")
-      ->select("SUM(price*qty) as total")->one();
+      ->select("SUM(COALESCE(lines.total, lines.price * lines.qty)) as total")->one();
     $shipping = $this->db->query("shipping_lines")
       ->innerJoin("lines")->on("lines.id=shipping_lines.lines_id")
       ->condition("orders_id", $order['id'])
-      ->select("lines.*,shipping_lines.method")
-      ->select("SUM(price*qty) as total")->one();
+      ->select("SUM(COALESCE(lines.total, lines.price * lines.qty)) as total")->one();
     $tax = $this->db->query("tax_lines")
       ->innerJoin("lines")->on("lines.id=tax_lines.lines_id")
       ->condition("orders_id", $order['id'])
-      ->select("lines.*")
-      ->select("SUM(price*qty) as total")->one();
+      ->select("SUM(COALESCE(lines.total, lines.price * lines.qty)) as total")->one();
     $arguments = [
       "id" => $id,
       "order" => $order,

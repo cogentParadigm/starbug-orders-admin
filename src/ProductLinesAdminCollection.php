@@ -23,9 +23,9 @@ class ProductLinesAdminCollection extends Collection {
   }
   public function filterRows($rows) {
     foreach ($rows as $idx => $item) {
-      $item["total"] = $item["price"] * $item["qty"];
+      $item["total"] = $item["total"] ?? $item["price"] * $item["qty"];
       $item["total_formatted"] = $this->formatter->format($item["total"]);
-      $item["price_formatted"] = $this->formatter->format($item["price"]);
+      $item["price_formatted"] = $item["price"] === null ? null : $this->formatter->format($item["price"]);
       $rows[$idx] = $item;
     }
     return $rows;

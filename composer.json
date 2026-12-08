@@ -20,7 +20,7 @@
     "starbug/dojo": "^1.1",
     "starbug/intl": "^0.9",
     "starbug/menus": "^0.9",
-    "starbug/orders": "^0.9",
+    "starbug/orders": "^0.9.2",
     "starbug/price-formatter": "^0.9.1",
     "starbug/routing": "^1.0"
   },

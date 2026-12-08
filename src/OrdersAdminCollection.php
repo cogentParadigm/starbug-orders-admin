@@ -17,7 +17,7 @@ class OrdersAdminCollection extends AdminCollection {
     $query->leftJoin("lines")->on("lines.orders_id=orders.id");
     $query->group("orders.id");
     // selections
-    $query->select("SUM(CASE WHEN lines.type='coupon_lines' THEN -1 * lines.price ELSE lines.price END * lines.qty) as total");
+    $query->select("SUM(CASE WHEN lines.type='coupon_lines' THEN -1 ELSE 1 END * COALESCE(lines.total, lines.price * lines.qty)) as total");
     $query->select("COALESCE(MAX(payments.created), '0000-00-00 00:00:00') as purchased");
     $query->select("CASE WHEN orders.billing_address is null THEN orders.shipping_address.recipient ELSE orders.billing_address.recipient END as customer");
     // filters

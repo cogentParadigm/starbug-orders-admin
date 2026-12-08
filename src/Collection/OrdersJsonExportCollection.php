@@ -16,17 +16,17 @@ class OrdersJsonExportCollection extends OrdersAdminCollection {
     // Base order fields
     $query->select(["id", "order_status", "created", "email", "phone"], "orders");
     $totalSubquery = $query->query("lines")
-      ->select("SUM(CASE WHEN lines.type='coupon_lines' THEN -1 * lines.price ELSE lines.price END * lines.qty)")
+      ->select("SUM(CASE WHEN lines.type='coupon_lines' THEN -1 ELSE 1 END * COALESCE(lines.total, lines.price * lines.qty))")
       ->where("lines.orders_id=orders.id");
     $query->getQuery()->addSelection($totalSubquery->getQuery(), "total");
 
     $shippingSubquery = $query->query("lines")
-      ->select("SUM(lines.price * lines.qty)")
+      ->select("SUM(COALESCE(lines.total, lines.price * lines.qty))")
       ->where("lines.orders_id=orders.id AND lines.type='shipping_lines'");
     $query->getQuery()->addSelection($shippingSubquery->getQuery(), "shipping");
 
     $taxSubquery = $query->query("lines")
-      ->select("SUM(lines.price * lines.qty)")
+      ->select("SUM(COALESCE(lines.total, lines.price * lines.qty))")
       ->where("lines.orders_id=orders.id AND lines.type='tax_lines'");
     $query->getQuery()->addSelection($taxSubquery->getQuery(), "tax");
 
@@ -36,6 +36,7 @@ class OrdersJsonExportCollection extends OrdersAdminCollection {
     $query->leftJoin("products")->on("products.id=product_lines.product");
     $query->select("product_line.description as product_description");
     $query->select("product_line.price as product_price");
+    $query->select("COALESCE(product_line.total, product_line.price * product_line.qty) as product_total");
     $query->select("product_line.qty as product_qty");
     $query->select("product_lines.id as product_lines_id");
     $query->select("products.sku");
@@ -159,7 +160,8 @@ class OrdersJsonExportCollection extends OrdersAdminCollection {
           "product_lines_id" => $row["product_lines_id"],
           "sku" => $row["sku"] ?? null,
           "description" => $row["product_description"] ?? null,
-          "price" => empty($row["product_price"]) ? null : $this->formatter->format($row["product_price"]),
+          "price" => isset($row["product_price"]) ? $this->formatter->format($row["product_price"]) : null,
+          "total" => isset($row["product_total"]) ? $this->formatter->format($row["product_total"]) : null,
           "qty" => $row["product_qty"] ?? null,
         ];
       }

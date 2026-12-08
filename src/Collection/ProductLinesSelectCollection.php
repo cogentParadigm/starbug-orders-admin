@@ -19,14 +19,14 @@ class ProductLinesSelectCollection extends SelectCollection {
     }
     $query = parent::build($query, $ops);
     $query->select("CONCAT(product_lines.id, ': ', lines.description) as label");
-    $query->select(["price", "qty"], "lines");
+    $query->select(["price", "qty", "total"], "lines");
     return $query;
   }
   public function filterRows($rows) {
     foreach ($rows as $idx => $item) {
-      $item["total"] = $item["price"] * $item["qty"];
+      $item["total"] = $item["total"] ?? $item["price"] * $item["qty"];
       $item["total_formatted"] = $this->formatter->format($item["total"]);
-      $item["price_formatted"] = $this->formatter->format($item["price"]);
+      $item["price_formatted"] = $item["price"] === null ? null : $this->formatter->format($item["price"]);
       $rows[$idx] = $item;
     }
     return $rows;
